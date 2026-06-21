@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>検索結果 — {{ keyword }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f0f4f8; min-height: 100vh; }
+    header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
+    header h1 { font-size: 1.2rem; color: #1a202c; }
+    .back-link { color: #4299e1; text-decoration: none; font-size: 0.9rem; }
+    .back-link:hover { text-decoration: underline; }
+    .search-bar { flex: 1; }
+    .search-bar form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .search-bar input, .search-bar select { padding: 0.5rem 0.75rem; border: 1.5px solid #e2e8f0; border-radius: 6px; font-size: 0.9rem; outline: none; }
+    .search-bar input:focus, .search-bar select:focus { border-color: #4299e1; }
+    .search-bar button { padding: 0.5rem 1.2rem; background: #4299e1; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+    .search-bar button:hover { background: #3182ce; }
+    main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .summary { color: #718096; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .summary strong { color: #1a202c; }
+    .no-results { text-align: center; padding: 4rem 1rem; color: #718096; }
+    .job-card { background: #fff; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; transition: box-shadow 0.2s; }
+    .job-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .job-title { font-size: 1.1rem; font-weight: 700; color: #2b6cb0; text-decoration: none; }
+    .job-title:hover { text-decoration: underline; }
+    .site-badge { background: #ebf8ff; color: #2b6cb0; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+    .site-badge.linkedin { background: #ebf4ff; color: #2c5282; }
+    .site-badge.glassdoor { background: #f0fff4; color: #276749; }
+    .company { font-size: 0.95rem; color: #4a5568; margin-top: 0.3rem; }
+    .meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.82rem; color: #718096; }
+    .meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .salary { color: #2f855a; font-weight: 600; }
+    .description { margin-top: 0.8rem; font-size: 0.88rem; color: #4a5568; line-height: 1.6; }
+    .apply-btn { display: inline-block; margin-top: 1rem; padding: 0.45rem 1rem; background: #4299e1; color: #fff; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .apply-btn:hover { background: #3182ce; }
+    .sites-inline { display: flex; gap: 1rem; align-items: center; }
+    .sites-inline label { font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; cursor: pointer; color: #4a5568; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="back-link">← 戻る</a>
+    <div class="search-bar">
+      <form action="/search" method="get">
+        <input type="text" name="keyword" value="{{ keyword }}" placeholder="キーワード" required>
+        <input type="text" name="location" value="{{ location }}" placeholder="勤務地">
+        <select name="job_type">
+          {% for value, label in job_types %}
+          <option value="{{ value }}" {% if value == selected_job_type %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <select name="results_wanted">
+          {% for n in [10, 20, 50] %}
+          <option value="{{ n }}" {% if n == results_wanted %}selected{% endif %}>{{ n }}件</option>
+          {% endfor %}
+        </select>
+        <div class="sites-inline">
+          {% for site in ["indeed", "linkedin", "glassdoor"] %}
+          <label><input type="checkbox" name="sites" value="{{ site }}" {% if site in selected_sites %}checked{% endif %}> {{ site | capitalize }}</label>
+          {% endfor %}
+        </div>
+        <button type="submit">再検索</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <p class="summary">
+      「<strong>{{ keyword }}</strong>」/ {{ location }} の検索結果：<strong>{{ total }}件</strong>
+    </p>
+
+    {% if jobs %}
+      {% for job in jobs %}
+      <div class="job-card">
+        <div class="card-header">
+          <div>
+            <a href="{{ job.job_url }}" target="_blank" class="job-title">{{ job.title }}</a>
+            {% if job.company %}<div class="company">{{ job.company }}</div>{% endif %}
+          </div>
+          <span class="site-badge {{ job.site }}">{{ job.site | capitalize }}</span>
+        </div>
+        <div class="meta">
+          {% if job.location %}<span>📍 {{ job.location }}</span>{% endif %}
+          {% if job.job_type %}<span>💼 {{ job.job_type }}</span>{% endif %}
+          {% if job.salary %}<span class="salary">💰 {{ job.salary }}</span>{% endif %}
+          {% if job.date_posted and job.date_posted != "None" %}<span>📅 {{ job.date_posted }}</span>{% endif %}
+        </div>
+        {% if job.description %}
+        <div class="description">{{ job.description }}{% if job.description | length == 300 %}…{% endif %}</div>
+        {% endif %}
+        {% if job.job_url != "#" %}
+        <a href="{{ job.job_url }}" target="_blank" class="apply-btn">詳細・応募 →</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-results">
+        <p>該当する求人が見つかりませんでした。</p>
+        <p>キーワードや条件を変えて再検索してください。</p>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

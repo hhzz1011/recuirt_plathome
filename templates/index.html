@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>求人検索アプリ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; background: #f0f4f8; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .hero { text-align: center; padding: 2rem 1rem; width: 100%; max-width: 700px; }
+    h1 { font-size: 2.2rem; color: #1a202c; margin-bottom: 0.5rem; }
+    .subtitle { color: #718096; margin-bottom: 2rem; font-size: 1rem; }
+    .card { background: #fff; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+    .form-group { margin-bottom: 1.2rem; text-align: left; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #4a5568; margin-bottom: 0.4rem; }
+    input, select { width: 100%; padding: 0.75rem 1rem; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    input:focus, select:focus { border-color: #4299e1; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .sites-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .sites-row label { font-weight: 400; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+    .sites-row input[type="checkbox"] { width: auto; }
+    .btn { width: 100%; padding: 0.9rem; background: #4299e1; color: #fff; border: none; border-radius: 8px; font-size: 1.05rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
+    .btn:hover { background: #3182ce; }
+    .error { background: #fff5f5; border: 1px solid #fc8181; color: #c53030; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>求人検索</h1>
+    <p class="subtitle">Indeed・LinkedIn・Glassdoor から希望に合う求人を検索</p>
+    <div class="card">
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+      <form action="/search" method="get">
+        <div class="form-group">
+          <label for="keyword">キーワード（職種・スキルなど）</label>
+          <input type="text" id="keyword" name="keyword" placeholder="例: Python エンジニア、データサイエンティスト" required>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="location">勤務地</label>
+            <input type="text" id="location" name="location" value="Tokyo, Japan" placeholder="例: Tokyo, Japan">
+          </div>
+          <div class="form-group">
+            <label for="job_type">雇用形態</label>
+            <select id="job_type" name="job_type">
+              {% for value, label in job_types %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="results_wanted">取得件数</label>
+            <select id="results_wanted" name="results_wanted">
+              <option value="10">10件</option>
+              <option value="20" selected>20件</option>
+              <option value="50">50件</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>検索サイト</label>
+            <div class="sites-row">
+              <label><input type="checkbox" name="sites" value="indeed" checked> Indeed</label>
+              <label><input type="checkbox" name="sites" value="linkedin"> LinkedIn</label>
+              <label><input type="checkbox" name="sites" value="glassdoor"> Glassdoor</label>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn">検索する</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
