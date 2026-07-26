@@ -17,6 +17,9 @@
     .search-bar input:focus, .search-bar select:focus { border-color: #4299e1; }
     .search-bar button { padding: 0.5rem 1.2rem; background: #4299e1; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: 600; }
     .search-bar button:hover { background: #3182ce; }
+    .search-bar button.save-preferences-btn { background: #fff; color: #4299e1; border: 1.5px solid #4299e1; }
+    .search-bar button.save-preferences-btn:hover { background: #ebf8ff; }
+    .search-bar button.save-preferences-btn:disabled { opacity: 0.7; cursor: default; }
     main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
     .summary { color: #718096; font-size: 0.9rem; margin-bottom: 1.5rem; }
     .summary strong { color: #1a202c; }
@@ -63,6 +66,7 @@
           {% endfor %}
         </div>
         <button type="submit">再検索</button>
+        <button type="button" class="save-preferences-btn">条件を保存</button>
       </form>
     </div>
   </header>
@@ -103,5 +107,6 @@
       </div>
     {% endif %}
   </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
